@@ -8,6 +8,7 @@ Refrigerated smart vending machines; first location Firestone in Belmont, goal i
 - Astro 5, Tailwind 4 (tokens in `src/theme.css`), TypeScript strict, Cloudflare Workers free plan (`@astrojs/cloudflare`, `wrangler.jsonc`, headers in `public/_headers`; moved off Netlify 2026-11-21).
 - Every page runs in the Worker (`output: "server"`, only `404` is prerendered) so the owners' hub Settings show up right away. Settings (`src/lib/settings.ts`) are saved in KV and laid over the `src/site.ts` objects by `src/middleware.ts` on each request; site.ts holds the starting values. Hub passwords changed in Settings live in KV `logins` and win over `HUB_USERS`. Env vars come from `process.env` (filled by `nodejs_compat`).
 - Hub login: `src/lib/auth.ts` (scrypt hashes in `HUB_USERS`, HMAC-signed cookie with `HUB_SECRET`), enforced in `src/middleware.ts`.
+- Page wording and pictures: originals in `src/copy.ts`, shown with `<T k="..." />` and `photo()`, changed by the owners in the hub's Edit website tab (`src/lib/copy.ts`, saved in KV). New visitor text goes there too, not straight into a page. Never rename a key or an `id` in `src/site.ts`; saved edits hang off them.
 - Hub data: `src/lib/store.ts`, Workers KV (`HUB_STORE` binding) in production, `.data/` JSON files locally.
 - Call picker: `src/lib/schedule.ts`, shared with the Pixel & Tally site.
 - `vite` is pinned via `overrides` so Tailwind's Vite plugin and Astro share one version.

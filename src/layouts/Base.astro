@@ -1,6 +1,8 @@
 ---
 import SiteCredit from "../components/SiteCredit.astro";
+import T from "../components/T.astro";
 import "../theme.css";
+import { photo, plainText } from "../lib/copy";
 import { faqs, site } from "../site";
 
 interface Props {
@@ -16,8 +18,8 @@ const fullTitle = title ? `${title} | ${site.name}` : `${site.seoTitle} | ${site
 const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).href;
 const year = new Date().getFullYear();
 const tabs = [
-  { href: "/", label: "Home" },
-  { href: "/about/", label: "About Us" },
+  { href: "/", label: "nav.home" },
+  { href: "/about/", label: "nav.about" },
 ];
 const here = Astro.url.pathname;
 const socials = [
@@ -26,7 +28,8 @@ const socials = [
   { label: "TikTok", href: site.social.tiktok },
 ].filter((s) => s.href);
 const origin = Astro.site ?? new URL(site.url);
-const shareImage = new URL("/owners.jpg", origin).href;
+const ownersPhoto = photo("owners");
+const shareImage = new URL(ownersPhoto.src, origin).href;
 
 // Local business details for Google. Facts only, from site.ts.
 const business = {
@@ -45,10 +48,12 @@ const business = {
   areaServed: [...site.towns.map((t) => ({ "@type": "City", name: `${t}, NC` })), { "@type": "AdministrativeArea", name: `${site.county}, NC` }],
   founder: site.owners.replace(" Turner", "").split(" and ").map((n) => ({ "@type": "Person", name: `${n} Turner` })),
 };
+// Owners can type anything into an answer, so "<" must not be able to close the script tag.
+const jsonLd = (data: object) => JSON.stringify(data).replace(/</g, "\\u003c");
 const faqData = faq && {
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  mainEntity: faqs.map((f) => ({ "@type": "Question", name: plainText(`faq.${f.id}.q`), acceptedAnswer: { "@type": "Answer", text: plainText(`faq.${f.id}.a`) } })),
 };
 ---
 
@@ -70,14 +75,14 @@ const faqData = faq && {
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={shareImage} />
-    <meta property="og:image:alt" content={`${site.owners}, owners of ${site.name}, beside one of their smart vending machines`} />
+    <meta property="og:image:alt" content={ownersPhoto.alt} />
     <meta property="og:locale" content="en_US" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="geo.region" content="US-NC" />
     <meta name="geo.placename" content="Belmont, North Carolina" />
     {noindex && <meta name="robots" content="noindex" />}
-    {!noindex && <script type="application/ld+json" set:html={JSON.stringify(business)} />}
-    {faqData && <script type="application/ld+json" set:html={JSON.stringify(faqData)} />}
+    {!noindex && <script type="application/ld+json" set:html={jsonLd(business)} />}
+    {faqData && <script type="application/ld+json" set:html={jsonLd(faqData)} />}
   </head>
   <body class="flex min-h-screen flex-col bg-page text-ink">
     <a
@@ -96,7 +101,7 @@ const faqData = faq && {
                   aria-current={here === t.href ? "page" : undefined}
                   class="whitespace-nowrap rounded-full px-5 py-2.5 text-ink hover:bg-lime-soft aria-[current=page]:bg-lime-soft aria-[current=page]:text-lime-dark"
                 >
-                  {t.label}
+                  <T k={t.label} />
                 </a>
               </li>
             ))
@@ -107,7 +112,7 @@ const faqData = faq && {
         </a>
         <div class="nav-actions flex items-center gap-5">
           {site.phone && <a href={`tel:${site.phone}`} class="hidden whitespace-nowrap text-lg font-semibold text-ink lg:inline">{site.phone}</a>}
-          <a href="/host/" class="key key-vend nav-cta px-6 py-3 text-base lg:whitespace-nowrap">{site.cta}</a>
+          <a href="/host/" class="key key-vend nav-cta px-6 py-3 text-base lg:whitespace-nowrap"><T k="cta" /></a>
         </div>
       </nav>
     </header>
@@ -118,7 +123,7 @@ const faqData = faq && {
       <div class="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 py-10 text-sm sm:flex-row sm:justify-between sm:px-6">
         <div class="flex flex-col gap-1">
           <p class="text-lg font-bold text-lime">{site.name}</p>
-          <p>Owned by {site.owners}. {site.hometown}.</p>
+          <p><T k="footer.owned" /></p>
           {site.phone && <p><a class="underline" href={`tel:${site.phone}`}>{site.phone}</a></p>}
           {site.email && <p><a class="underline" href={`mailto:${site.email}`}>{site.email}</a></p>}
           {
@@ -132,8 +137,8 @@ const faqData = faq && {
           }
         </div>
         <div class="flex flex-col gap-1 sm:items-end">
-          <a href="/about/" class="underline">About us</a>
-          <a href="/host/" class="underline">{site.cta}</a>
+          <a href="/about/" class="underline"><T k="footer.about" /></a>
+          <a href="/host/" class="underline"><T k="cta" /></a>
           <a href="/hub/" class="underline">Owner login</a>
           <p class="text-chrome">© {year} {site.name}</p>
         </div>

@@ -1,0 +1,134 @@
+---
+// Edit website: the owners see each page exactly as visitors do, double-click
+// words or a picture to change it, and press Save. No layout, fonts or colors.
+// The page itself loads in the frame from /hub/website/page/<slug>/; all the
+// editing code is in src/lib/website-editor.ts, so visitors never download it.
+import Hub from "../../../layouts/Hub.astro";
+import { copyEntries, editablePages, photoEntries, vars } from "../../../copy";
+import { copyHistory, differences, loadCopy, photo, rawText, restoreCopy, sendEditEmail, type CopyVersion } from "../../../lib/copy";
+
+export const prerender = false;
+
+let failed = "";
+if (Astro.request.method === "POST") {
+  const by = Astro.locals.user ?? "";
+  const result = await restoreCopy(String((await Astro.request.formData()).get("version") ?? ""), by);
+  if (result.ok) {
+    if (result.before !== result.after) {
+      try {
+        await sendEditEmail(by, result.before, result.after, Astro.url.origin);
+      } catch (err) {
+        console.error("Edit website: email failed", err);
+      }
+    }
+    return Astro.redirect("/hub/website/?restored=1", 303);
+  }
+  failed = Object.values(result.errors)[0];
+}
+
+const live = await loadCopy({ fresh: true });
+const history = await copyHistory();
+const restored = Astro.url.searchParams.has("restored");
+
+const data = {
+  vars: vars(),
+  text: Object.fromEntries(Object.entries(copyEntries).map(([k, e]) => [k, { label: e.label, max: e.max, original: e.text, live: rawText(k) }])),
+  photos: Object.fromEntries(
+    Object.entries(photoEntries).map(([k, e]) => [k, { label: e.label, width: e.width, height: e.height, original: photo(k, { ...live, photos: {} }), live: photo(k) }]),
+  ),
+};
+
+const when = (iso: string) => new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: "America/New_York" }).format(new Date(iso));
+const who = (v: CopyVersion) => (v.by ? v.by[0].toUpperCase() + v.by.slice(1) : "");
+// What going back would change, so the owners can tell versions apart.
+const original: CopyVersion = { id: "original", savedAt: "", by: "", text: {}, photos: {} };
+const versions = [...history, original].map((v) => ({ v, changes: differences(live, v).map((d) => d.label) }));
+const small = "rounded-control border-2 border-line bg-frost px-3 py-2 text-sm font-semibold text-ink hover:border-cabinet disabled:opacity-40";
+---
+
+<Hub title="Edit website" wide>
+  <div class="mx-auto w-full max-w-6xl px-2">
+    <h1 class="text-2xl sm:text-3xl">Edit website</h1>
+    <p class="mt-1 text-muted">Double-click any words or picture to change it (on a phone, just tap). Nothing goes live until you press Save. Blake gets an email of what changed.</p>
+    {restored && <p role="status" class="mt-3 rounded-control border-2 border-success bg-success/10 px-4 py-3 font-semibold text-success">That version is back. The website shows it within a minute or two.</p>}
+    {failed && <p role="alert" class="mt-3 rounded-control border-2 border-danger bg-danger/5 px-4 py-3 font-semibold text-danger">{failed}</p>}
+  </div>
+
+  <div id="editor" data-editor={JSON.stringify(data)} class="flex flex-col gap-3">
+    <div class="sticky top-0 z-20 flex flex-col gap-2 rounded-card border-2 border-line bg-frost p-3">
+      <div class="flex flex-wrap items-center gap-2">
+        <label for="page" class="sr-only">Page to edit</label>
+        <select id="page" autocomplete="off" class="min-w-0 rounded-control border-2 border-line bg-frost px-3 py-2 font-semibold">
+          {editablePages.map((p) => <option value={p.slug}>{p.label}</option>)}
+        </select>
+        <button type="button" id="phone-view" aria-pressed="false" class={`${small} hidden aria-pressed:bg-lime-soft md:inline-block`}>Phone view</button>
+        <span class="ml-auto flex gap-2">
+          <button type="button" id="undo" disabled class={small}>Undo</button>
+          <button type="button" id="save" disabled class="key key-vend px-5 py-2 disabled:opacity-40">Save</button>
+        </span>
+      </div>
+      <div class="flex min-h-9 flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+        <p id="status" role="status" class="font-semibold">No changes yet.</p>
+        <p id="count" class="text-muted"></p>
+        <button type="button" id="original" hidden class="underline">Put back the original</button>
+      </div>
+    </div>
+
+    <iframe id="frame" title="Your website, ready to edit" class="mx-auto block h-[75dvh] min-h-96 w-full rounded-card border-2 border-line bg-frost"></iframe>
+  </div>
+
+  <details class="mx-auto w-full max-w-6xl rounded-card border-2 border-line bg-frost p-4 sm:p-5">
+    <summary class="cursor-pointer text-lg font-bold">Earlier versions</summary>
+    <p class="mt-2 text-muted">The last 10 saves are kept. Going back to one is a save too, so you can always change your mind.</p>
+    <ul id="versions" class="mt-4 flex flex-col gap-3">
+      {
+        versions.map(({ v, changes }) => (
+          <li class="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
+            <div class="min-w-0">
+              <p class="font-semibold">{v.id === "original" ? "The website as Blake built it" : `${when(v.savedAt)}, saved by ${who(v)}`}</p>
+              <p class="text-sm text-muted">
+                {changes.length === 0 ? "Same as what's live now." : `Would change: ${changes.slice(0, 3).join(", ")}${changes.length > 3 ? ` and ${changes.length - 3} more` : ""}.`}
+              </p>
+            </div>
+            <form method="POST">
+              <input type="hidden" name="version" value={v.id} />
+              <button disabled={changes.length === 0} class={small}>Go back to this</button>
+            </form>
+          </li>
+        ))
+      }
+    </ul>
+  </details>
+
+  <dialog id="photo" aria-labelledby="photo-title" class="m-auto w-[min(100%-1.5rem,30rem)] rounded-card border-2 border-line bg-frost p-5 text-ink backdrop:bg-floor/60">
+    <form method="dialog" class="flex flex-col gap-4" novalidate>
+      <h2 id="photo-title" class="text-xl"></h2>
+      <canvas id="photo-canvas" tabindex="0" role="img" aria-label="The picture as it will be cropped. Drag it or use the arrow keys to move it." class="mx-auto max-h-[42dvh] max-w-full rounded-control border border-line bg-paper"></canvas>
+      <div id="photo-zoom-wrap" hidden class="flex flex-col gap-1.5">
+        <label for="photo-zoom" class="text-sm font-bold">Zoom (drag the picture to move it)</label>
+        <input id="photo-zoom" type="range" min="1" max="3" step="0.01" value="1" autocomplete="off" />
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <label for="photo-file" class="text-sm font-bold">Choose a new picture</label>
+        <input id="photo-file" type="file" accept="image/jpeg,image/png,image/webp" autocomplete="off" aria-describedby="photo-file-error" />
+        <p id="photo-file-error" class="text-sm font-semibold text-danger" hidden></p>
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <label for="photo-alt" class="text-sm font-bold">What's in the picture?</label>
+        <input id="photo-alt" type="text" maxlength="200" autocomplete="off" aria-describedby="photo-alt-help photo-alt-error" class="w-full rounded-control border-2 border-line bg-frost px-3 py-2 aria-[invalid=true]:border-danger" />
+        <p id="photo-alt-help" class="text-sm text-muted">Read aloud to people who can't see it, and used by Google.</p>
+        <p id="photo-alt-error" class="text-sm font-semibold text-danger" hidden></p>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <button type="submit" id="photo-use" class="key key-vend px-4 py-2">Use this</button>
+        <button type="button" id="photo-cancel" class={small}>Cancel</button>
+        <button type="button" id="photo-original" class="text-sm underline">Put back the original</button>
+      </div>
+    </form>
+  </dialog>
+</Hub>
+
+<script>
+  import { startEditor } from "../../../lib/website-editor";
+  startEditor();
+</script>

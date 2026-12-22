@@ -2,56 +2,59 @@
 import Base from "../layouts/Base.astro";
 import StepArt from "../components/StepArt.astro";
 import Faq from "../components/Faq.astro";
-import { cornerstones, family, locations, site, steps } from "../site";
+import T from "../components/T.astro";
+import { photo } from "../lib/copy";
+import { cornerstones, locations, site, steps } from "../site";
 
+const editing = Astro.locals.editing;
+const machine = photo("machine");
+const owners = photo("owners");
 ---
 
 <Base faq>
   <!-- Hero: short pitch on the left, their machine on the right. Flat and plain on purpose. -->
   <section class="mx-auto grid w-[min(100%-2rem,72rem)] items-center gap-10 pt-6 pb-14 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
     <div class="flex flex-col items-start gap-6">
-      <p class="label">Family owned in {site.hometown}</p>
-      <h1 class="text-[clamp(2.3rem,5vw,3.75rem)] text-ink">A vending machine with <span class="mark">more options</span>.</h1>
-      <p class="max-w-xl text-xl leading-relaxed text-muted">
-        Upgrade your store with a refrigerated smart AI machine full of cold drinks, snacks and healthier picks. Your customers tap, grab and go. We stock it, fix it and keep it full, and it costs you nothing. Honestly, the hardest part is picking where it goes.
-      </p>
+      <p class="label"><T k="home.label" /></p>
+      <h1 class="text-[clamp(2.3rem,5vw,3.75rem)] text-ink"><T k="home.title" /></h1>
+      <p class="max-w-xl text-xl leading-relaxed text-muted"><T k="home.intro" /></p>
       <div class="flex flex-wrap gap-3">
-        <a href="/host/" class="key key-vend px-7 py-3.5 text-lg">{site.cta}</a>
-        {site.phone && <a href={`tel:${site.phone}`} class="key px-7 py-3.5 text-lg">Call {site.phone}</a>}
+        <a href="/host/" class="key key-vend px-7 py-3.5 text-lg"><T k="cta" /></a>
+        {site.phone && <a href={`tel:${site.phone}`} class="key px-7 py-3.5 text-lg"><T k="call" /></a>}
       </div>
     </div>
     <figure class="photo md:mt-10">
-      <img src="/machine-photo.png" alt="An Oogum smart vending machine: a black glass-door fridge stocked with drinks and snacks" width="231" height="485" />
+      <img src={machine.src} alt={machine.alt} data-photo={editing && "machine"} width="231" height="485" />
     </figure>
   </section>
 
   <!-- Navy break: where we serve. -->
   <div class="bg-cabinet py-4 text-inverse">
     <p class="mx-auto w-[min(100%-2rem,72rem)] text-center font-semibold sm:text-lg">
-      <span class="text-lime">Your neighbors in {site.county}.</span> Proudly serving {site.towns.join(", ")} and the towns in between.
+      <span class="text-lime"><T k="home.strip.lead" /></span> <T k="home.strip.text" />
     </p>
   </div>
 
   <!-- The five pillars from the flier: the value every host gets, side by side. -->
   <section class="mx-auto w-[min(100%-2rem,72rem)] py-16 sm:py-20" aria-labelledby="pillars">
     <div class="flex flex-col items-center gap-3 text-center">
-      <p class="label">Our pillars</p>
-      <h2 id="pillars" class="text-[clamp(2rem,4.5vw,3.25rem)] text-ink">Five pillars. Every machine. No exceptions.</h2>
-      <p class="max-w-2xl text-lg text-muted">This is what you get when an Oogum machine moves in. We're a little stubborn about all five.</p>
+      <p class="label"><T k="home.pillars.label" /></p>
+      <h2 id="pillars" class="text-[clamp(2rem,4.5vw,3.25rem)] text-ink"><T k="home.pillars.title" /></h2>
+      <p class="max-w-2xl text-lg text-muted"><T k="home.pillars.intro" /></p>
     </div>
     <ol class="pillars mt-12">
       {
         cornerstones.map((c, i) => (
           <li class="pillar">
             <span class="pillar-num" aria-hidden="true">{i + 1}</span>
-            <h3 class="pillar-title">{c.title}</h3>
-            <p class="text-muted">{c.body}</p>
+            <h3 class="pillar-title"><T k={`pillar.${c.id}.title`} /></h3>
+            <p class="text-muted"><T k={`pillar.${c.id}.body`} /></p>
           </li>
         ))
       }
     </ol>
     <div class="mt-12 flex justify-center">
-      <a href="/host/" class="key key-vend px-7 py-3.5 text-lg">{site.cta}</a>
+      <a href="/host/" class="key key-vend px-7 py-3.5 text-lg"><T k="cta" /></a>
     </div>
   </section>
 
@@ -59,20 +62,16 @@ import { cornerstones, family, locations, site, steps } from "../site";
   <section class="bg-paper py-16" aria-labelledby="family">
     <div class="mx-auto grid w-[min(100%-2rem,72rem)] items-center gap-10 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:gap-16">
       <figure class="owners">
-        <img src="/owners.jpg" alt={`${site.owners} standing beside their Oogum smart vending machine`} width="1000" height="1333" loading="lazy" />
+        <img src={owners.src} alt={owners.alt} data-photo={editing && "owners"} width="1000" height="1333" loading="lazy" />
       </figure>
       <div class="flex flex-col items-start gap-5">
-        <p class="label">About us</p>
-        <h2 id="family" class="text-[clamp(1.9rem,4vw,2.75rem)] text-ink">{family.promise}</h2>
-        <p class="text-lg leading-relaxed text-muted">
-          {site.name} is owned and run by {site.owners} in {site.hometown}. We place the machines, keep them stocked and answer the phone ourselves.
-        </p>
-        <p class="text-lg leading-relaxed text-muted">
-          You're not an account number to us. You get a menu picked for your spot, a machine that tells us when it's running low, and a family that shows up when you call.
-        </p>
+        <p class="label"><T k="home.family.label" /></p>
+        <h2 id="family" class="text-[clamp(1.9rem,4vw,2.75rem)] text-ink"><T k="home.family.title" /></h2>
+        <p class="text-lg leading-relaxed text-muted"><T k="home.family.p1" /></p>
+        <p class="text-lg leading-relaxed text-muted"><T k="home.family.p2" /></p>
         <div class="flex flex-wrap gap-3 pt-1">
-          <a href="/about/" class="key px-6 py-3">Meet the family</a>
-          {site.phone && <a href={`tel:${site.phone}`} class="key key-vend px-6 py-3">Call {site.phone}</a>}
+          <a href="/about/" class="key px-6 py-3"><T k="home.family.button" /></a>
+          {site.phone && <a href={`tel:${site.phone}`} class="key key-vend px-6 py-3"><T k="call" /></a>}
         </div>
       </div>
     </div>
@@ -81,16 +80,16 @@ import { cornerstones, family, locations, site, steps } from "../site";
   <!-- How a customer buys, with stick-figure drawings. -->
   <section class="mx-auto w-[min(100%-2rem,72rem)] pt-14 pb-4" aria-labelledby="how">
     <div class="flex flex-col items-center gap-2 text-center">
-      <p class="label">How it works</p>
-      <h2 id="how" class="text-[clamp(1.6rem,3.5vw,2.25rem)] text-ink">Tap, grab and go. That's the whole manual.</h2>
+      <p class="label"><T k="home.how.label" /></p>
+      <h2 id="how" class="text-[clamp(1.6rem,3.5vw,2.25rem)] text-ink"><T k="home.how.title" /></h2>
     </div>
     <ol class="mt-8 grid gap-6 sm:grid-cols-3">
       {
         steps.map((s, i) => (
           <li class="flex flex-col items-center gap-2 text-center">
             <StepArt step={i as 0 | 1 | 2} />
-            <h3 class="text-lg text-ink">{i + 1}. {s.title}</h3>
-            <p class="max-w-xs text-sm text-muted">{s.body}</p>
+            <h3 class="text-lg text-ink">{i + 1}. <T k={`step.${s.id}.title`} /></h3>
+            <p class="max-w-xs text-sm text-muted"><T k={`step.${s.id}.body`} /></p>
           </li>
         ))
       }
@@ -103,15 +102,15 @@ import { cornerstones, family, locations, site, steps } from "../site";
   <section class="mx-auto w-[min(100%-2rem,72rem)] py-14">
     <div class="cta">
       <div class="flex flex-col gap-3">
-        <h2 class="text-[clamp(1.7rem,3.5vw,2.4rem)] text-frost">Got an outlet and a few feet of floor? Let's talk.</h2>
+        <h2 class="text-[clamp(1.7rem,3.5vw,2.4rem)] text-frost"><T k="home.close.title" /></h2>
         <p class="text-lg text-inverse/80">
-          Tell us about your spot and we'll handle the rest.
-          {locations.length > 0 && <> Want to see one first? Ours is at {locations.map((l) => `${l.name}, ${l.city}`).join("; ")}.</>}
+          <T k="home.close.text" />
+          {locations.length > 0 && <> <T k="home.close.where" /></>}
         </p>
       </div>
       <div class="cta-actions">
-        <a href="/host/" class="key key-vend px-7 py-3.5 text-lg">{site.cta}</a>
-        {site.phone && <a href={`tel:${site.phone}`} class="key key-ghost px-7 py-3.5 text-lg">Call {site.phone}</a>}
+        <a href="/host/" class="key key-vend px-7 py-3.5 text-lg"><T k="cta" /></a>
+        {site.phone && <a href={`tel:${site.phone}`} class="key key-ghost px-7 py-3.5 text-lg"><T k="call" /></a>}
         {site.email && <a href={`mailto:${site.email}`} class="pt-1 text-center text-inverse/80 underline hover:text-frost">{site.email}</a>}
       </div>
     </div>
@@ -164,13 +163,6 @@ import { cornerstones, family, locations, site, steps } from "../site";
   .pillar-title {
     font-size: clamp(1.35rem, 2.2vw, 1.6rem);
     color: var(--color-ink);
-  }
-  /* The one kind of line we keep: a lime underline on a key phrase. */
-  .mark {
-    text-decoration: underline;
-    text-decoration-color: var(--color-lime);
-    text-decoration-thickness: 0.12em;
-    text-underline-offset: 0.14em;
   }
   .owners {
     max-width: 26rem;

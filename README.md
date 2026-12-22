@@ -10,6 +10,7 @@ Built by Pixel & Tally.
   - Shopping trip (on Prices): fewest store stops for the best prices; a store is skipped when it only saves `shoppingTrip.maxExtraPerStop` ($5) or less in total, and the page says what skipping it costs (`shoppingTrip` in `src/lib/prices.ts`).
   - Host requests: every form submission, moved through stages (New, Called, Visited, Signed, Not a fit) with notes.
   - Settings: the owners change their phone, email, where host requests are emailed, social links, call hours, bios, machine locations and their own password. Saved to KV and shown on the site within a minute (`src/lib/settings.ts`). A saved "Send host requests to" wins over `HOST_TO_EMAIL`; a changed password wins over that owner's `HUB_USERS` entry.
+  - Edit website: the owners open the real page inside the hub, double-click words or a picture, and press Save. Originals live in `src/copy.ts`; saved edits (KV `copy`, last 10 versions in `copy-history`, pictures in `photo-<id>`) win until they press "Put back the original" (`src/lib/copy.ts`, editor in `src/lib/website-editor.ts`). To make new text editable, add it to `src/copy.ts` and show it with `<T k="..." />`. Never rename or reuse a key, or an `id` in `src/site.ts`: saved edits are stored under them. Layout, logo, form labels and links stay locked.
   - Machines: placeholder until we know the cooler platform and what data it can export.
 
 ## Placeholders still to fill
@@ -49,6 +50,7 @@ Variables (Worker > Settings > Variables and Secrets, type Secret):
 | `RESEND_API_KEY` | Resend key for the host request emails |
 | `HOST_TO_EMAIL` | Where host requests go. Comma separate for both owners. |
 | `HOST_FROM_EMAIL` | Optional. Sender once their domain is verified in Resend. |
+| `EDITS_TO_EMAIL` | Optional. Who gets the before-and-after email when an owner saves in Edit website. Default blake@pixelandtally.com. |
 | `SERPAPI_KEY` | Optional. SerpApi key (free plan, about 100 searches a month) for the hub's online prices. Without it the watch list still works and the Refresh button is hidden. |
 
 If the email variables are missing, host requests still save to the hub.
