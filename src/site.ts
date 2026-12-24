@@ -4,6 +4,8 @@
  * The owners can change phone, email, social links, call hours, bios and
  * locations themselves in the hub (Settings). Their saved values win over the
  * ones here (src/lib/settings.ts); the values here are the starting point.
+ * They can also reword most text in the hub (Edit website, src/copy.ts). Those
+ * edits are saved under each item's `id`, so never change or reuse an id.
  *
  * Rules: no em dashes, no invented reviews, stats or locations. Leave a field
  * empty ("") rather than guess; the pages hide anything that is empty.
@@ -55,10 +57,10 @@ export const family = {
   ],
   // What "personalized attention" means in practice. Facts from the flier and the owners.
   attention: [
-    { title: "You get one of us", body: "Call or text and Stephen or Nancy picks up. No call center, no ticket number." },
-    { title: "A menu picked for your spot", body: "We choose the drinks and snacks for the people who walk past your machine, and change them when tastes change." },
-    { title: "We see it before you do", body: "The machine tracks its own stock and alerts us when it runs low, so we restock before it's empty." },
-    { title: "We fix it ourselves", body: "Cleaning, repairs and restocking are on us. You don't lift a finger or pay a cent." },
+    { id: "one-of-us", title: "You get one of us", body: "Call or text and Stephen or Nancy picks up. No call center, no ticket number." },
+    { id: "menu", title: "A menu picked for your spot", body: "We choose the drinks and snacks for the people who walk past your machine, and change them when tastes change." },
+    { id: "stock", title: "We see it before you do", body: "The machine tracks its own stock and alerts us when it runs low, so we restock before it's empty." },
+    { id: "fix", title: "We fix it ourselves", body: "Cleaning, repairs and restocking are on us. You don't lift a finger or pay a cent." },
   ],
 };
 
@@ -72,6 +74,7 @@ export const locations: { name: string; city: string; note?: string }[] = [
 
 /** The flier's "Why choose Oogum Vending?" points: the five cornerstones on the home page. */
 export type Cornerstone = {
+  id: string;
   title: string;
   body: string;
   icon: "tap" | "basket" | "wrench" | "support" | "free";
@@ -79,18 +82,18 @@ export type Cornerstone = {
 };
 
 export const cornerstones: Cornerstone[] = [
-  { title: "Modern machines", body: "Refrigerated smart AI machines with cashless payment. Just tap, grab and go.", icon: "tap", tone: "sky" },
-  { title: "Quality products", body: "Popular snacks, beverages and healthier options, customized to your needs.", icon: "basket", tone: "lime" },
-  { title: "Full service", body: "We stock, monitor and maintain everything, so you don't have to.", icon: "wrench", tone: "sun" },
-  { title: "Reliable support", body: "Local, family service you can count on. Proudly serving Charlotte and the surrounding area.", icon: "support", tone: "ink" },
-  { title: "100% free service", body: "Absolutely no cost to you. We bring the machine; you give it a plug and a spot.", icon: "free", tone: "orange" },
+  { id: "machines", title: "Modern machines", body: "Refrigerated smart AI machines with cashless payment. Just tap, grab and go.", icon: "tap", tone: "sky" },
+  { id: "products", title: "Quality products", body: "Popular snacks, beverages and healthier options, customized to your needs.", icon: "basket", tone: "lime" },
+  { id: "service", title: "Full service", body: "We stock, monitor and maintain everything, so you don't have to.", icon: "wrench", tone: "sun" },
+  { id: "support", title: "Reliable support", body: "Local, family service you can count on. Proudly serving Charlotte and the surrounding area.", icon: "support", tone: "ink" },
+  { id: "free", title: "100% free service", body: "Absolutely no cost to you. We bring the machine; you give it a plug and a spot.", icon: "free", tone: "orange" },
 ];
 
 /** What happens after a business asks for a machine. Shown on the host page. */
 export const hostSteps = [
-  { title: "Tell us about your spot", body: "Send the form or call. It takes two minutes and there's no commitment." },
-  { title: "We come see it", body: "Stephen or Nancy visits, looks at the space and the outlet, and talks through what your customers like." },
-  { title: "We bring the machine", body: "We set it up, stock it and look after it from then on. If your spot isn't a good fit, we'll tell you straight." },
+  { id: "tell", title: "Tell us about your spot", body: "Send the form or call. It takes two minutes and there's no commitment." },
+  { id: "visit", title: "We come see it", body: "Stephen or Nancy visits, looks at the space and the outlet, and talks through what your customers like." },
+  { id: "bring", title: "We bring the machine", body: "We set it up, stock it and look after it from then on. If your spot isn't a good fit, we'll tell you straight." },
 ];
 
 /**
@@ -98,36 +101,44 @@ export const hostSteps = [
  * TODO (Stephen and Nancy): add contract length, commission or revenue share,
  * and how soon a machine can go in, once they decide. Don't guess these.
  */
-export const faqs: { q: string; a: string }[] = [
+export const faqs: { id: string; q: string; a: string }[] = [
   {
+    id: "free",
     q: "Is it really free?",
     a: "Yes. We bring the machine, own it, stock it, clean it and fix it. You don't buy, lease or pay anything. You give it a standard outlet and a spot people walk past.",
   },
   {
+    id: "room",
     q: "How much room does it need?",
     a: "About the floor space of a home refrigerator, near a standard outlet. We'll look at the spot with you before anything moves in.",
   },
   {
+    id: "pay",
     q: "How do customers pay?",
     a: "They tap or swipe a card or phone, the door unlocks, they grab what they want and checkout happens on its own when they close the door. It's cashless, so your staff never handles money.",
   },
   {
+    id: "menu",
     q: "What goes in it?",
     a: "Cold drinks, popular snacks and healthier picks, chosen for the people at your spot. Tell us what your customers ask for and we'll stock it.",
   },
   {
+    id: "stock",
     q: "Who keeps it full?",
     a: "We do. The machine keeps track of its own stock and alerts us when something runs low, so we restock before it's empty.",
   },
   {
+    id: "problems",
     q: "What if something goes wrong?",
     a: "Call or text us. You'll get Stephen or Nancy, not a call center, and we'll take care of it.",
   },
   {
+    id: "places",
     q: "What kind of places is it good for?",
     a: "Anywhere people wait or work: shop waiting rooms, offices, break rooms, gyms and lobbies. Our first machine is in the waiting room at Firestone in Belmont.",
   },
   {
+    id: "area",
     q: "Where do you serve?",
     a: "Charlotte and the towns around it, including Gastonia, Belmont, Mount Holly and Cramerton. We live in Belmont, so Gaston County is right down the road for us.",
   },
@@ -135,9 +146,9 @@ export const faqs: { q: string; a: string }[] = [
 
 /** How a customer buys, shown as three steps. */
 export const steps = [
-  { title: "Tap", body: "Swipe or tap a card or phone on the reader." },
-  { title: "Grab", body: "The door unlocks. Take what you want." },
-  { title: "Go", body: "Close the door and checkout happens on its own." },
+  { id: "tap", title: "Tap", body: "Swipe or tap a card or phone on the reader." },
+  { id: "grab", title: "Grab", body: "The door unlocks. Take what you want." },
+  { id: "go", title: "Go", body: "Close the door and checkout happens on its own." },
 ];
 
 // When a host can request a call with the owners (Eastern). TODO: their real hours.

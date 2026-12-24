@@ -1,9 +1,10 @@
 import { defineMiddleware } from "astro:middleware";
 import { SESSION_COOKIE, hubConfig, readSession } from "./lib/auth";
+import { loadCopy } from "./lib/copy";
 import { loadSettings } from "./lib/settings";
 
 // Every page runs in the Worker so the owners' saved settings (phone, hours...)
-// show up right away. Every /hub/ page except the login page needs a signed-in owner.
+// and their wording (Edit website) show up right away. Every /hub/ page except the login page needs a signed-in owner.
 // public/_headers only covers files, so pages get the same safety headers here.
 const safety = {
   "X-Content-Type-Options": "nosniff",
@@ -18,7 +19,7 @@ const withSafety = (res: Response) => {
 
 export const onRequest = defineMiddleware(async (ctx, next) => {
   if (ctx.isPrerendered) return next();
-  await loadSettings();
+  await Promise.all([loadSettings(), loadCopy()]);
   const path = ctx.url.pathname;
   if (!path.startsWith("/hub")) return withSafety(await next());
 

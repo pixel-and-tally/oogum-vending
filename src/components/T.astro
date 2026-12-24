@@ -1,0 +1,12 @@
+---
+// One piece of wording the owners can change (src/copy.ts). Visitors get plain
+// text; inside the hub's Edit website tab it gets a tag the editor can find.
+import { htmlText } from "../lib/copy";
+
+interface Props {
+  k: string;
+}
+const { k } = Astro.props;
+---
+
+{Astro.locals.editing ? <span data-edit={k} set:html={htmlText(k, true)} /> : <Fragment set:html={htmlText(k)} />}

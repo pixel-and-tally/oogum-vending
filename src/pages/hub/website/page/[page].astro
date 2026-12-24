@@ -1,0 +1,14 @@
+---
+// The real page, shown inside Edit website with its wording tagged for editing.
+// It lives under /hub/ so only a signed-in owner can open it.
+import { editablePages } from "../../../../copy";
+import { loadCopy } from "../../../../lib/copy";
+
+export const prerender = false;
+
+const page = editablePages.find((p) => p.slug === Astro.params.page);
+if (!page) return Astro.redirect("/hub/website/", 303);
+await loadCopy({ fresh: true });
+Astro.locals.editing = true;
+return Astro.rewrite(page.path);
+---

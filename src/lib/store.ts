@@ -2,12 +2,13 @@
 // HUB_STORE binding in wrangler.jsonc: free, no database to run). Anywhere else (local dev, tests) it is a JSON file
 // under .data/, which git ignores. Each collection is one small JSON list:
 // fine for two owners and a few hundred rows.
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 export interface Store {
   read<T>(key: string): Promise<T[]>;
   write<T>(key: string, rows: T[]): Promise<void>;
+  remove(key: string): Promise<void>;
 }
 
 export function memoryStore(): Store {
@@ -18,6 +19,9 @@ export function memoryStore(): Store {
     },
     async write<T>(key: string, rows: T[]) {
       data.set(key, structuredClone(rows));
+    },
+    async remove(key) {
+      data.delete(key);
     },
   };
 }
@@ -35,12 +39,16 @@ function fileStore(dir: string): Store {
       await mkdir(dir, { recursive: true });
       await writeFile(join(dir, `${key}.json`), JSON.stringify(rows, null, 2));
     },
+    async remove(key) {
+      await rm(join(dir, `${key}.json`), { force: true });
+    },
   };
 }
 
 interface KV {
   get(key: string, type: "json"): Promise<unknown>;
   put(key: string, value: string): Promise<void>;
+  delete(key: string): Promise<void>;
 }
 
 async function kvStore(): Promise<Store> {
@@ -54,6 +62,9 @@ async function kvStore(): Promise<Store> {
     },
     async write<T>(key: string, rows: T[]) {
       await kv.put(key, JSON.stringify(rows));
+    },
+    async remove(key) {
+      await kv.delete(key);
     },
   };
 }

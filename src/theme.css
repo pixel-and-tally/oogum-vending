@@ -85,6 +85,14 @@
     text-wrap: pretty;
   }
 
+  /* The owners can reword these; one very long word must not push the page sideways. */
+  h1,
+  h2,
+  h3,
+  p {
+    overflow-wrap: break-word;
+  }
+
   :focus-visible {
     outline: 3px solid var(--color-sun);
     outline-offset: 3px;
@@ -161,5 +169,11 @@
     color: var(--color-frost);
   }
 
-
+  /* The one kind of line we keep: a lime underline on a key phrase. */
+  .mark {
+    text-decoration: underline;
+    text-decoration-color: var(--color-lime);
+    text-decoration-thickness: 0.12em;
+    text-underline-offset: 0.14em;
+  }
 }
